@@ -146,6 +146,7 @@ private:
 
     int m_fromIndex;
     int m_toIndex;
+    bool m_useReverie;
 
     float m_totalWidth;
 };

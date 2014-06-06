@@ -194,6 +194,7 @@ HarfBuzzShaper::HarfBuzzShaper(const Font* font, const TextRun& run)
     , m_letterSpacing(font->letterSpacing())
     , m_fromIndex(0)
     , m_toIndex(m_run.length())
+    , m_useReverie(hb_use_reverie())
 {
     m_normalizedBuffer = adoptArrayPtr(new UChar[m_run.length() + 1]);
     m_normalizedBufferLength = m_run.length();
@@ -516,6 +517,25 @@ void HarfBuzzShaper::setGlyphPositionsForHarfBuzzRun(HarfBuzzRun* currentRun, hb
     uint16_t* glyphToCharacterIndexes = currentRun->glyphToCharacterIndexes();
     float totalAdvance = 0;
 
+#ifdef REVERIE
+    int reverie = 0;
+    uint16_t *unichar = NULL;
+    SkScalar *advanceWidth = NULL;
+    if (m_useReverie && numGlyphs > 1) {
+        unichar = new uint16_t[numGlyphs+4];
+        advanceWidth = new SkScalar[numGlyphs+4];
+        for (size_t i = 0; i < numGlyphs; ++i) {
+            unichar[i] = currentFontData->getCharacter(glyphInfos[i].codepoint);
+            if(    (unichar[i] >= 0x900 && unichar[i] <= 0xaff)
+                || (unichar[i] >= 0xb80 && unichar[i] <= 0xd7f)
+                || (unichar[i] >= 0xe00 && unichar[i] <= 0xe7f))
+                reverie = 1;
+         }
+         if(reverie==1) {
+            int ret = currentFontData->getAdvances(unichar, numGlyphs, advanceWidth);
+         }
+    }
+#endif
     // HarfBuzz returns the shaping result in visual order. We need not to flip for RTL.
     for (size_t i = 0; i < numGlyphs; ++i) {
         bool runEnd = i + 1 == numGlyphs;
@@ -549,10 +569,28 @@ void HarfBuzzShaper::setGlyphPositionsForHarfBuzzRun(HarfBuzzRun* currentRun, hb
                 offsetX += m_letterSpacing;
         }
 
+#ifdef REVERIE
+        if(m_useReverie && (reverie == 1) && (numGlyphs > 1))
+            advance = SkScalarToFloat(advanceWidth[i]);
+#endif
         currentRun->setGlyphAndPositions(i, glyph, advance, offsetX, offsetY);
 
         totalAdvance += advance;
     }
+
+#ifdef REVERIE
+    if(m_useReverie && numGlyphs > 1) {
+        if(unichar) {
+            delete(unichar);
+            unichar = NULL;
+        }
+        if(advanceWidth) {
+            delete(advanceWidth);
+            advanceWidth = NULL;
+        }
+    }
+#endif
+
     currentRun->setWidth(totalAdvance > 0.0 ? totalAdvance : 0.0);
     m_totalWidth += currentRun->width();
 }
