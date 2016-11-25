@@ -47,7 +47,7 @@ namespace WebCore {
 
 static MemoryCache* gMemoryCache;
 
-static const unsigned cDefaultCacheCapacity = 8192 * 1024;
+static const unsigned cDefaultCacheCapacity = 1024 * 1024;
 static const unsigned cDeferredPruneDeadCapacityFactor = 2;
 static const int cMinDelayBeforeLiveDecodedPrune = 1; // Seconds.
 static const double cMaxPruneDeferralDelay = 0.5; // Seconds.
