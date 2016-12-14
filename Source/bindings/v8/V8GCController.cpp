@@ -401,8 +401,8 @@ void V8GCController::majorGCEpilogue(v8::Isolate* isolate)
 void V8GCController::hintForCollectGarbage()
 {
     V8PerIsolateData* data = V8PerIsolateData::current();
-    if (!data->shouldCollectGarbageSoon())
-        return;
+    //if (!data->shouldCollectGarbageSoon())
+    //    return;
     const int longIdlePauseInMS = 1000;
     data->clearShouldCollectGarbageSoon();
     v8::V8::ContextDisposedNotification();
