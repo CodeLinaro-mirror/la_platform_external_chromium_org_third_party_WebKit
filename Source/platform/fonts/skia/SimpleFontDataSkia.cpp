@@ -210,7 +210,7 @@ bool SimpleFontData::containsCharacters(const UChar* characters, int length) con
     return true;
 }
 
-#ifdef REVERIE
+/*#ifdef REVERIE
 uint16_t SimpleFontData::getCharacter(uint16_t val) const
 {
     if(val <= 2)
@@ -248,7 +248,7 @@ int SimpleFontData::getAdvances(uint16_t *unichar,int numGlyphs,
     return retval;
 }
 
-#endif
+#endif*/
 void SimpleFontData::determinePitch()
 {
     m_treatAsFixedPitch = platformData().isFixedPitch();
