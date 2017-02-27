@@ -539,6 +539,12 @@ private:
     bool m_processingPreferenceChange : 1;
     double m_lastTextTrackUpdateTime;
 
+#if defined(OS_ANDROID)
+    // If this is true , then MediaPlayer context is released
+    // after playback completes.
+    // This is done for optimising RAM in Low end device.
+    bool m_releasePlayerOnPlayBackComplete : 1;
+#endif
     RefPtr<TextTrackList> m_textTracks;
     Vector<RefPtr<TextTrack> > m_textTracksWhenResourceSelectionBegan;
 
