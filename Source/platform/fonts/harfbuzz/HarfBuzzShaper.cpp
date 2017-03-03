@@ -724,7 +724,7 @@ void HarfBuzzShaper::setGlyphPositionsForHarfBuzzRun(HarfBuzzRun* currentRun, hb
     uint16_t* glyphToCharacterIndexes = currentRun->glyphToCharacterIndexes();
     float totalAdvance = 0;
 
-#ifdef REVERIE
+/*#ifdef REVERIE
     int reverie = 0;
     uint16_t *unichar = NULL;
     SkScalar *advanceWidth = NULL;
@@ -741,7 +741,7 @@ void HarfBuzzShaper::setGlyphPositionsForHarfBuzzRun(HarfBuzzRun* currentRun, hb
             currentFontData->getAdvances(unichar,numGlyphs,advanceWidth);
          }
     }
-#endif
+#endif*/
     // HarfBuzz returns the shaping result in visual order. We need not to flip for RTL.
     for (size_t i = 0; i < numGlyphs; ++i) {
         bool runEnd = i + 1 == numGlyphs;
@@ -775,16 +775,16 @@ void HarfBuzzShaper::setGlyphPositionsForHarfBuzzRun(HarfBuzzRun* currentRun, hb
                 offsetX += m_letterSpacing;
         }
 
-#ifdef REVERIE
+/*#ifdef REVERIE
         if((reverie==1) && (numGlyphs > 1))
             advance = SkScalarToFloat(advanceWidth[i]);
-#endif
+#endif*/
         currentRun->setGlyphAndPositions(i, glyph, advance, offsetX, offsetY);
 
         totalAdvance += advance;
     }
 
-#ifdef REVERIE
+/*#ifdef REVERIE
     if(numGlyphs > 1){
         if(unichar){
             delete(unichar);
@@ -795,7 +795,7 @@ void HarfBuzzShaper::setGlyphPositionsForHarfBuzzRun(HarfBuzzRun* currentRun, hb
             advanceWidth = NULL;
         }
     }
-#endif
+#endif*/
 
     currentRun->setWidth(totalAdvance > 0.0 ? totalAdvance : 0.0);
     m_totalWidth += currentRun->width();

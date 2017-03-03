@@ -83,6 +83,10 @@
 #include "wtf/Uint8Array.h"
 #include "wtf/text/CString.h"
 
+#if defined(OS_ANDROID)
+#include <sys/system_properties.h>
+#endif
+
 #if ENABLE(WEB_AUDIO)
 #include "platform/audio/AudioSourceProvider.h"
 #include "modules/webaudio/MediaElementAudioSourceNode.h"
@@ -292,6 +296,9 @@ HTMLMediaElement::HTMLMediaElement(const QualifiedName& tagName, Document& docum
     , m_haveVisibleTextTrack(false)
     , m_processingPreferenceChange(false)
     , m_lastTextTrackUpdateTime(-1)
+#if defined(OS_ANDROID)
+    , m_releasePlayerOnPlayBackComplete(false)
+#endif
     , m_textTracks(0)
     , m_ignoreTrackDisplayUpdate(0)
 #if ENABLE(WEB_AUDIO)
@@ -315,6 +322,11 @@ HTMLMediaElement::HTMLMediaElement(const QualifiedName& tagName, Document& docum
 
     setHasCustomStyleCallbacks();
     addElementToDocumentMap(this, &document);
+#if defined(OS_ANDROID)
+    char prop[PROP_VALUE_MAX] = "false";
+    __system_property_get("ro.browser_optimization",prop);
+    if(strcmp(prop,"true")) m_releasePlayerOnPlayBackComplete = true;
+#endif
 
 }
 
@@ -3319,6 +3331,21 @@ void HTMLMediaElement::updatePlayState()
 
     if (renderer())
         renderer()->updateFromElement();
+
+
+#if defined(OS_ANDROID)
+    if(ended() && m_releasePlayerOnPlayBackComplete)
+    {
+        if(m_mediaSource) return;
+        m_completelyLoaded = true;
+
+        document().incrementLoadEventDelayCount();
+        clearMediaPlayer(-1);
+        document().decrementLoadEventDelayCount();
+        setDisplayMode(Poster);
+    }
+#endif
+
 }
 
 void HTMLMediaElement::setPausedInternal(bool b)
